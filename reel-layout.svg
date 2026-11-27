@@ -30,12 +30,12 @@
   <circle cx="68" cy="211" r="24" class="index-circle" />
   <text x="68" y="220" text-anchor="middle" class="index">21</text>
   <g><title>左リール 21番: ブランク</title><use href="#symbol-blank" x="192" y="182" /></g>
-  <g><title>中リール 21番: チェリー</title><use href="#symbol-cherry" x="404" y="182" /></g>
+  <g><title>中リール 21番: ベル</title><use href="#symbol-bell" x="404" y="182" /></g>
   <g><title>右リール 21番: チェリー</title><use href="#symbol-cherry" x="616" y="182" /></g>
   <circle cx="68" cy="269" r="24" class="index-circle" />
   <text x="68" y="278" text-anchor="middle" class="index">20</text>
   <g><title>左リール 20番: リプレイ</title><use href="#symbol-replay" x="192" y="240" /></g>
-  <g><title>中リール 20番: ベル</title><use href="#symbol-bell" x="404" y="240" /></g>
+  <g><title>中リール 20番: チェリー</title><use href="#symbol-cherry" x="404" y="240" /></g>
   <g><title>右リール 20番: ベル</title><use href="#symbol-bell" x="616" y="240" /></g>
   <circle cx="68" cy="327" r="24" class="index-circle" />
   <text x="68" y="336" text-anchor="middle" class="index">19</text>

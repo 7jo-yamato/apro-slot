@@ -9,18 +9,45 @@
   <body>
     <aside class="debug-panel" aria-label="遊技デバッグ">
       <h2>遊技デバッグ</h2>
+      <label for="setting">設定</label>
+      <select id="setting"><option>1</option><option>2</option><option>5</option><option>6</option></select>
       <fieldset class="debug-controls">
         <legend>次ゲームの成立役</legend>
-        <label for="forcedRole">小役強制</label>
+        <label for="forcedRole">小役・ボーナス強制</label>
         <select id="forcedRole">
           <option value="random">通常抽選</option>
           <option value="bell">ベル</option>
+          <option value="bell-a">ベルA（斜め優先・3枚掛け）</option>
+          <option value="bell-b">ベルB（横優先・3枚掛け）</option>
           <option value="replay">リプレイ</option>
-          <option value="cherry">チェリー</option>
+          <option value="cherry-a">チェリーA（右中段リプレイ・単独）</option>
+          <option value="cherry-b">チェリーB（右中段ベル）</option>
           <option value="gear">歯車</option>
           <option value="none">ハズレ</option>
+          <option value="jac-replay">JACリプレイ（RT1限定）</option>
+          <option value="big-seven">赤7 BIG</option>
+          <option value="big-clock">時計 BIG</option>
+          <option value="regular">REG</option>
+          <option value="big-seven+replay">赤7 BIG＋リプレイ</option>
+          <option value="big-clock+replay">時計 BIG＋リプレイ</option>
+          <option value="regular+replay">REG＋リプレイ</option>
+          <option value="big-seven+cherry">赤7 BIG＋チェリーB</option>
+          <option value="big-clock+cherry">時計 BIG＋チェリーB</option>
+          <option value="big-seven+special-replay">特殊リプレイ＋赤7 BIG（通常3枚掛け）</option>
+          <option value="big-clock+special-replay">特殊リプレイ＋時計 BIG（通常3枚掛け）</option>
+          <option value="regular+cherry">REG＋チェリーB</option>
         </select>
         <p>次の1ゲームだけ成立させます。目押しによる取りこぼしは発生します。</p>
+        <p><label><input id="showFlag" type="checkbox" checked> 成立役を表示する（レバーオン時）</label></p>
+        <p id="flagStatus" class="flag-status" role="status">成立役：—</p>
+        <p>確率はバーサスリヴァイズ基準の設定別テーブル。重複ボーナスは通常抽選でも発生します（相手はチェリーB 7割・リプレイ 3割）。ボーナス成立後は未入賞フラグを持ち越します。</p>
+      </fieldset>
+      <fieldset class="debug-controls">
+        <legend>RT動作確認</legend>
+        <button id="rt1Preview" type="button">RT1へ</button>
+        <button id="rt2Preview" type="button">RT2へ</button>
+        <button id="rtEnd" type="button">通常へ</button>
+        <p>通常の流れではBIG終了後にRT1へ。JAC成立時は右→中→左で、左BARを枠上／上段に狙って回避します。</p>
       </fieldset>
       <fieldset class="debug-controls">
         <legend>消灯演出（次ゲーム）</legend>
@@ -45,11 +72,12 @@
       <fieldset class="debug-controls">
         <legend>CLOCKチャレンジ（次ゲーム）</legend>
         <select id="clockChallenge" aria-label="CLOCKチャレンジ発生指定">
-          <option value="auto">自動（発生率は未設定）</option>
+          <option value="auto">自動（重複は必ず・期待度リプレイ33.4%／チェリーB47.7%）</option>
           <option value="on">発生を確認する</option>
           <option value="off">発生させない</option>
         </select>
-        <p>確認時はリプレイかチェリーを強制してください。3消灯＋針の軌跡を再生します。</p>
+        <p>リプレイかチェリーと「発生を確認する」で開始。3消灯＋針の軌跡の後、次ゲームから継続判定します。</p>
+        <p>表示％は12種類（5〜99%）。そのゲームの成立役で継続できる％が出ます（77%・99%は確定）。通常時はリプレイでも継続。RT中はボーナス未成立のリプレイで終了します。</p>
       </fieldset>
       <fieldset class="debug-controls">
         <legend>リールフラッシュ（次ゲーム）</legend>
@@ -62,10 +90,10 @@
           <option value="mesh">噛み合い</option>
           <option value="idle">空回り</option>
           <option value="trace">針の軌跡（プレビュー専用）</option>
-          <option value="v">Vフラッシュ（プレビュー専用）</option>
+          <option value="v">Vフラッシュ（内部当選中のみ）</option>
         </select>
         <button id="flashPreview" type="button">光り方を試す</button>
-        <p>個別指定は光り方の検証用です。Vフラッシュはプレビュー専用です。</p>
+        <p>個別指定は検証用。Vフラッシュの次ゲーム指定はボーナス内部当選中のみ有効です。</p>
         <p id="flashStatus" role="status">フラッシュなし</p>
       </fieldset>
       <section aria-labelledby="slipHeading">
@@ -80,6 +108,11 @@
     </aside>
     <aside class="medal-panel" aria-label="メダル収支">
       <h2>メダル収支</h2>
+      <p id="bonusLamp" hidden>★ BONUS ★</p>
+      <p id="bonusStatus" role="status">通常遊技</p>
+      <p id="rtStatus" role="status">通常遊技</p>
+      <p class="medal-caption">BIGは左中段7ビタ（押し順不問）。REGは右→中→左で3連時計ビタ。調整役は9枚、取得は一度だけ。</p>
+      <p class="medal-caption">消化中のMAX BETはBIGで3枚、REGで1枚を投入します。RT1・RT2は各最大20G。リプレイ確率・BGMは調整用の暫定実装です。</p>
       <p class="net-medals" id="netMedals" aria-live="polite">0枚</p>
       <p class="medal-caption">差枚（払い出し − 投入）</p>
       <dl class="slip-readout">
@@ -90,6 +123,22 @@
       </dl>
       <button class="one-bet" id="oneBet" type="button">1枚掛け</button>
       <p class="medal-caption">3枚掛けは筐体のMAX BET。再遊技では追加投入なし。</p>
+      <fieldset class="debug-controls sound-settings">
+        <legend>BGM・音量</legend>
+        <p><label><input id="bgmEnabled" type="checkbox" checked> BGMを再生する</label></p>
+        <label class="volume-row"><span>BGM音量</span><input id="bgmVolume" type="range" min="0" max="100" step="5"><output id="bgmVolumeValue"></output></label>
+        <label class="volume-row"><span>効果音音量</span><input id="seVolume" type="range" min="0" max="100" step="5"><output id="seVolumeValue"></output></label>
+        <details class="track-volumes">
+          <summary>曲ごとの音量</summary>
+          <div id="trackVolumes"></div>
+        </details>
+        <div class="bgm-preview">
+          <label for="bgmPreview">試聴</label>
+          <select id="bgmPreview"></select>
+          <button id="bgmPreviewButton" type="button">再生</button>
+        </div>
+        <p class="medal-caption">設定はこのブラウザに保存されます。試聴は通常時のみで、レバーを引くと止まります。</p>
+      </fieldset>
     </aside>
     <main class="cabinet-stage">
       <section class="cabinet" aria-label="時計機構モチーフのオリジナルA+RTパチスロ筐体">
@@ -103,11 +152,25 @@
         />
         <div class="side-lamp-rainbow" aria-hidden="true"></div>
 
+        <!-- ボーナス告知ランプ。筐体画像の窓に重ねて光らせる。位置はstyles.cssの.bonus-lamp--*で調整。 -->
+        <div class="bonus-lamps" aria-hidden="true">
+          <span class="bonus-lamp bonus-lamp--seven" data-lamp="big-seven"></span>
+          <span class="bonus-lamp bonus-lamp--clock" data-lamp="big-clock"></span>
+          <span class="bonus-lamp bonus-lamp--bar" data-lamp="regular"></span>
+          <span class="bonus-lamp bonus-lamp--bonus" data-lamp="bonus"></span>
+        </div>
+
         <div class="reel-shoto" aria-hidden="true">
           <span class="reel-shoto__lamp"></span>
           <span class="reel-shoto__lamp"></span>
           <span class="reel-shoto__lamp"></span>
         </div>
+
+        <section id="jacNav" class="jac-nav" role="status" aria-label="JACリプレイ停止案内" hidden>
+          <span id="jacNavArrow" class="jac-nav__arrow" aria-hidden="true"></span>
+          <strong id="jacNavTitle"></strong>
+          <span id="jacNavDetail" class="jac-nav__detail"></span>
+        </section>
 
         <section class="reel-window" aria-label="3リール表示窓">
           <div class="reel" aria-label="左リール">
@@ -129,31 +192,40 @@
 
         <section id="clockPanel" class="clock-challenge-panel" aria-label="CLOCKチャレンジ" hidden>
           <span class="clock-challenge-dial" aria-hidden="true"></span>
-          <strong>CLOCK CHALLENGE</strong>
-          <span>ボーナスに期待</span>
+          <div class="clock-challenge-copy">
+            <strong>CLOCK CHALLENGE</strong>
+            <output id="clockPercent" aria-live="polite">25%</output>
+            <span id="clockMessage" role="status">NEXT GAME</span>
+            <span class="clock-challenge-track"><span id="clockProgress" role="progressbar" aria-label="CLOCK演出表示値" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25"></span></span>
+          </div>
+        </section>
+        <section id="rtPanel" class="rt-panel" aria-label="RT液晶" hidden>
+          <div id="rtGear" class="rt-gear" aria-hidden="true"></div>
+          <div id="rtClock" class="rt-clock" aria-hidden="true" hidden><span id="rtHand" class="rt-hand"></span></div>
         </section>
         <section class="cabinet-controls" aria-label="筐体操作部">
-          <button class="control-part max-bet" id="maxBet" type="button" aria-label="MAX BETボタン">
+          <button class="control-part max-bet" id="maxBet" type="button" aria-label="MAX BETボタン" aria-keyshortcuts="Space" title="MAX BET（スペース）">
             <img src="./web/public/control-max-bet-v1.png" alt="" draggable="false" />
           </button>
-          <button class="control-part lever" id="lever" type="button" aria-label="スタートレバー">
+          <button class="control-part lever" id="lever" type="button" aria-label="スタートレバー" aria-keyshortcuts="Space" title="レバーオン（BET後にスペース）">
             <img class="lever-base" src="./web/public/control-lever-base-v3.png" alt="" draggable="false" />
             <img class="lever-knob" src="./web/public/control-lever-knob-v3.png" alt="" draggable="false" />
           </button>
           <div class="stop-buttons" role="group" aria-label="リール停止ボタン">
-            <button class="control-part stop-button is-off" type="button" aria-label="左リール停止" disabled>
+            <button class="control-part stop-button is-off" type="button" aria-label="左リール停止" aria-keyshortcuts="ArrowLeft" title="左リール停止（←）" disabled>
               <img src="./web/public/control-stop-button-v1.png" alt="" draggable="false" />
             </button>
-            <button class="control-part stop-button is-off" type="button" aria-label="中リール停止" disabled>
+            <button class="control-part stop-button is-off" type="button" aria-label="中リール停止" aria-keyshortcuts="ArrowDown" title="中リール停止（↓）" disabled>
               <img src="./web/public/control-stop-button-v1.png" alt="" draggable="false" />
             </button>
-            <button class="control-part stop-button is-off" type="button" aria-label="右リール停止" disabled>
+            <button class="control-part stop-button is-off" type="button" aria-label="右リール停止" aria-keyshortcuts="ArrowRight" title="右リール停止（→）" disabled>
               <img src="./web/public/control-stop-button-v1.png" alt="" draggable="false" />
             </button>
           </div>
         </section>
       </section>
     </main>
+    <script src="./web/public/sounds/rt-bgm-data.js"></script>
     <script src="./app.js"></script>
   </body>
 </html>

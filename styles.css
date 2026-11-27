@@ -104,11 +104,11 @@ button {
   animation: side-lamp-flow 2.6s linear infinite paused;
 }
 
-.cabinet.is-bonus .side-lamp-rainbow {
+.cabinet[data-side-lamp-mode="rainbow"] .side-lamp-rainbow {
   opacity: 0.96;
 }
 
-.cabinet.is-bonus .side-lamp-rainbow::before {
+.cabinet[data-side-lamp-mode="rainbow"] .side-lamp-rainbow::before {
   animation-play-state: running;
 }
 
@@ -117,15 +117,35 @@ button {
 .cabinet[data-lamp-role="gear"] { --role-lamp-color: #fff; }
 .cabinet[data-lamp-role="cherry"] { --role-lamp-color: #ff283c; }
 
-.cabinet:not(.is-bonus):is([data-lamp-role="bell"], [data-lamp-role="replay"], [data-lamp-role="gear"], [data-lamp-role="cherry"]) .side-lamp-rainbow {
+.cabinet[data-side-lamp-mode="role"]:is([data-lamp-role="bell"], [data-lamp-role="replay"], [data-lamp-role="gear"], [data-lamp-role="cherry"]) .side-lamp-rainbow {
   opacity: 0.96;
 }
 
-.cabinet:not(.is-bonus):is([data-lamp-role="bell"], [data-lamp-role="replay"], [data-lamp-role="gear"], [data-lamp-role="cherry"]) .side-lamp-rainbow::before {
+.cabinet[data-side-lamp-mode="role"]:is([data-lamp-role="bell"], [data-lamp-role="replay"], [data-lamp-role="gear"], [data-lamp-role="cherry"]) .side-lamp-rainbow::before {
   height: 100%;
   background: var(--role-lamp-color);
   animation: none;
   translate: 0 0;
+}
+
+/* RTは左右同じ単色。2秒で黄→赤→青→白を一周（1色0.5秒）。 */
+.cabinet[data-side-lamp-mode="rt-loop"] .side-lamp-rainbow {
+  --rt-lamp-cycle-duration: 2s;
+  opacity: 0.96;
+}
+.cabinet[data-side-lamp-mode="rt-loop"] .side-lamp-rainbow::before {
+  height: 100%;
+  background: #ffd329;
+  translate: 0 0;
+  animation: side-lamp-rt-colors var(--rt-lamp-cycle-duration) steps(1, end) infinite;
+}
+.cabinet[data-side-lamp-mode="off"] .side-lamp-rainbow { opacity: 0; }
+.cabinet[data-side-lamp-mode="off"] .side-lamp-rainbow::before { animation: none; }
+@keyframes side-lamp-rt-colors {
+  0%, 100% { background-color: #ffd329; }
+  25% { background-color: #ff283c; }
+  50% { background-color: #1689ff; }
+  75% { background-color: #fff; }
 }
 
 @keyframes side-lamp-flow {
@@ -217,18 +237,35 @@ button {
   box-shadow: inset 0 0 14px rgb(255 255 255 / 90%);
 }
 
+.jac-nav {
+  /* 上部パネル中央。左右のボーナス告知ランプには重ねない。 */
+  position: absolute;
+  top: 17%; left: 30%; width: 40%; height: 8%;
+  z-index: 4;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2%; padding: 1%; box-sizing: border-box;
+  border: 1px solid #e8c374; border-radius: 5px;
+  background: radial-gradient(ellipse, #352344, #100b19 90%);
+  color: #ffe2a0; text-align: center; pointer-events: none;
+}
+.jac-nav[hidden] { display: none; }
+.jac-nav[data-mode="enter"] { color: #b4e4ff; border-color: #83cfff; }
+.jac-nav__arrow { width: 100%; font-size: clamp(24px, 8vw, 48px); font-weight: 900; line-height: 0.85; }
+.jac-nav strong { font-size: clamp(9px, 2.8vw, 16px); letter-spacing: 0.08em; }
+.jac-nav__detail { font-size: clamp(6px, 1.5vw, 8px); line-height: 1.4; }
+
 .clock-challenge-panel {
   position: absolute;
   top: 44.9%;
-  left: 19%;
-  width: 62%;
-  height: 6.3%;
+  left: 21.5%;
+  width: 56.5%;
+  height: 7.4%;
   z-index: 3;
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-direction: column;
-  gap: 2px;
+  flex-direction: row;
+  gap: 8%;
   border: 1px solid #d1a4ff;
   border-radius: 5px;
   background: radial-gradient(ellipse, #43225e, #120c1d 80%);
@@ -237,10 +274,26 @@ button {
   pointer-events: none;
 }
 .clock-challenge-panel[hidden] { display: none; }
-.clock-challenge-panel strong { font-size: clamp(10px, 2.6vw, 17px); }
+.clock-challenge-panel strong { font-size: clamp(7px, 1.7vw, 11px); letter-spacing: 0.08em; }
+.clock-challenge-copy { display: grid; justify-items: center; gap: 2px; width: 62%; }
+.clock-challenge-panel.is-intro .clock-challenge-dial,
+.clock-challenge-panel.is-intro #clockPercent,
+.clock-challenge-panel.is-intro #clockMessage,
+.clock-challenge-panel.is-intro .clock-challenge-track { display: none; }
+.clock-challenge-panel.is-intro .clock-challenge-copy { width: 100%; }
+.clock-challenge-panel.is-intro strong { font-size: clamp(10px, 2.6vw, 17px); }
+#clockPercent { font-size: clamp(22px, 6.4vw, 38px); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+#clockMessage { font-size: clamp(7px, 1.5vw, 10px); }
+.clock-challenge-track { width: 90%; height: 3px; background: #1c1128; border-radius: 3px; overflow: hidden; }
+#clockProgress { display: block; height: 100%; width: 25%; background: #e4bbff; transition: width 600ms ease; }
+.clock-challenge-panel[data-state="success"] { border-color: #ffe3a0; color: #ffe6a6; background: radial-gradient(ellipse, #745021, #1b0d24 85%); }
+.clock-challenge-panel[data-state="success"] #clockProgress { background: #ffe6a6; }
+.clock-challenge-panel[data-state="failure"] { border-color: #756780; color: #a99ab4; background: #140f1b; }
+.clock-challenge-panel:not([data-state="active"]) .clock-challenge-dial::after { animation-play-state: paused; }
 .clock-challenge-dial {
-  width: 20px;
-  height: 20px;
+  width: 18%;
+  aspect-ratio: 1;
+  flex-shrink: 0;
   border: 1px solid #d1a4ff;
   border-radius: 50%;
   position: relative;
@@ -249,14 +302,39 @@ button {
   content: "";
   position: absolute;
   left: calc(50% - 1px);
-  top: 2px;
+  bottom: 50%;
   width: 2px;
-  height: 8px;
+  height: 40%;
   background: #fff;
   transform-origin: bottom;
   animation: clock-challenge-turn 2s linear infinite;
 }
 @keyframes clock-challenge-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .clock-challenge-dial::after { animation: none; }
+  #clockProgress { transition: none; }
+}
+
+.rt-panel {
+  position: absolute;
+  top: 44.9%; left: 21.5%; width: 56.5%; height: 7.4%; z-index: 2;
+  display: flex; align-items: center; justify-content: center; gap: 8%;
+  border: 1px solid #c5a26b; border-radius: 5px;
+  background: radial-gradient(ellipse, #352344, #0e0918 85%); color: #eed3a1;
+  font-size: clamp(8px, 2vw, 13px); pointer-events: none;
+}
+.rt-panel[hidden], .rt-gear[hidden], .rt-clock[hidden] { display: none; }
+.rt-gear, .rt-clock { position: relative; height: 62%; aspect-ratio: 1; border: 2px solid #dbbb77; border-radius: 50%; }
+.rt-gear { transition: transform 350ms ease; background: radial-gradient(circle, #231631 18%, #d1af67 21%, #705527 29%, #c6a367 60%); }
+.rt-tooth, .rt-clock-tick { position: absolute; inset: -18%; }
+.rt-tooth::before { content: ""; position: absolute; left: 44%; top: 0; width: 12%; height: 19%; background: #d1af67; border-radius: 1px; }
+.rt-tooth.is-last::before { background: #f3659f; }
+.rt-clock-tick { inset: 3%; }
+.rt-clock-tick::before { content: ""; position: absolute; left: 48%; top: 0; width: 4%; height: 9%; background: #d1af67; }
+.rt-hand { position: absolute; left: 48%; bottom: 50%; width: 4%; height: 40%; background: #faf2d8; transform-origin: center bottom; transition: transform 350ms ease; }
+.rt-panel.is-time-stop { color: #fff; border-color: #f0c3ff; background: #100b19; }
+.rt-panel.is-time-stop .rt-gear, .rt-panel.is-time-stop .rt-hand { transition: none; }
+@media (prefers-reduced-motion: reduce) { .rt-gear, .rt-hand { transition: none; } }
 
 .reel + .reel {
   border-left: max(2px, calc(var(--cabinet-width) * 0.008)) solid #151519;
@@ -461,6 +539,37 @@ button {
 }
 .one-bet:disabled { opacity: 0.45; cursor: default; }
 
+/* 右パネル「BGM・音量」。項目が増えても画面内でスクロールできるようにする */
+.medal-panel {
+  max-height: calc(100vh - 64px);
+  overflow-y: auto;
+}
+.sound-settings { margin-top: 20px; }
+.sound-settings p { margin: 0 0 10px; font-size: 14px; }
+.volume-row {
+  display: grid;
+  grid-template-columns: 5.5em 1fr 2.5em;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  font-size: 14px;
+}
+.volume-row input[type="range"] { width: 100%; accent-color: #b07ae0; }
+.volume-row output { text-align: right; font-variant-numeric: tabular-nums; color: #dfb9ff; }
+.track-volumes { margin: 10px 0; font-size: 14px; }
+.track-volumes summary { cursor: pointer; color: #dfb9ff; }
+.bgm-preview { display: flex; align-items: center; gap: 8px; margin: 12px 0 8px; font-size: 14px; }
+.bgm-preview select { flex: 1; min-width: 0; padding: 6px 8px; font: inherit; }
+.bgm-preview button {
+  padding: 6px 14px;
+  color: #fff;
+  background: #56336c;
+  border: 1px solid #9872b0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.bgm-preview button:disabled { opacity: 0.45; cursor: default; }
+
 .slip-readout { margin: 0; }
 .slip-readout div {
   display: flex;
@@ -527,4 +636,41 @@ button {
     margin: 16px auto 0;
     max-height: none;
   }
+}
+
+/* ===== ボーナス告知ランプ（2026-11-24）=====
+   成立ゲームを除いて4G消化でBONUS、6G消化で種別ランプを点灯（app.js の BONUS_LAMP_GAMES）。
+   位置は筐体画像（838×1876）上の各ランプ窓に合わせた％。ずれたら left/top/width/height を調整する。 */
+.bonus-lamps {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.bonus-lamp {
+  position: absolute;
+  width: 12.6%;
+  height: 4.3%;
+  border-radius: 6px;
+  opacity: 0;
+  mix-blend-mode: screen;
+  transition: opacity 0.25s ease-out;
+}
+
+.bonus-lamp.is-lit {
+  opacity: 1;
+}
+
+.bonus-lamp--seven { left: 13.5%; top: 16.4%; --lamp-color: oklch(0.65 0.25 25); }
+.bonus-lamp--clock { left: 13.5%; top: 21.3%; --lamp-color: oklch(0.65 0.2 300); }
+.bonus-lamp--bar { left: 73.2%; top: 16.5%; --lamp-color: oklch(0.85 0.15 85); }
+.bonus-lamp--bonus { left: 73.2%; top: 21.5%; --lamp-color: oklch(0.85 0.15 85); }
+
+.bonus-lamp {
+  background: radial-gradient(ellipse at center,
+    color-mix(in oklch, var(--lamp-color) 85%, white) 0%,
+    color-mix(in oklch, var(--lamp-color) 60%, transparent) 55%,
+    transparent 100%);
+  box-shadow: 0 0 18px 4px color-mix(in oklch, var(--lamp-color) 70%, transparent);
 }
